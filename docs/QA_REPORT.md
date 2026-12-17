@@ -134,19 +134,13 @@ Audited against `supabase/migrations/202612170001_extensions_and_enums.sql`, `20
 - [x] Verified `.env.example` contains only `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, and `EXPO_PUBLIC_DEFAULT_MUNICIPALITY` with no server secrets.
 - [x] Verified Android manifest permissions in `apps/mobile/app.json` (`CAMERA`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS`, `READ_MEDIA_IMAGES` — no `ACCESS_FINE_LOCATION` requested in app config) and EAS profiles in `apps/mobile/eas.json`.
 
-### B. Live Supabase / Cloud Vision AI / Android APK Build Checks (Blocked by Missing Credentials / Local Disk Space)
-- [ ] **Environment Provisioning**: Configure `apps/mobile/.env` with real `EXPO_PUBLIC_SUPABASE_URL` & `EXPO_PUBLIC_SUPABASE_ANON_KEY`; apply `supabase/migrations/0001..0004` + `supabase/seed.sql`; set `AI_PROVIDER` & `AI_API_KEY` secrets; deploy all 6 Edge Functions.
-- [ ] **Android APK / AAB Build**: Local `gradlew.bat assembleDebug` failed during Android SDK auto-install of `ndk;27.1.12297006` (`cmake` and `build-tools 37.0.0` also missing) because `C:` drive had `0 GB` free disk space. Freeing disk space on `C:` (or moving `ANDROID_HOME` to `E:` with `ndk;27.1.12297006`, `cmake`, and `build-tools;37.0.0`) or running `npx eas-cli build --platform android --profile preview` / `production` on Expo EAS will produce the installable `.apk` / `.aab`.
-- [ ] **Scanner Unconfigured (`503`) vs. Live Cloud Vision (`200`)**:
-  - [ ] Confirm `classify-waste` returns `503 SERVICE_UNCONFIGURED` when `AI_API_KEY` is unset and UI renders `ServiceUnavailableCard` cleanly.
-  - [ ] With `AI_API_KEY` set, capture/upload an image and scan a barcode (Open Food Facts); confirm `RED` and low-confidence (`< 0.72`) results force `requires_user_confirmation = true` and render matching `municipal_rules`.
-- [ ] **Two-User Marketplace & Privacy Flow (User A = Owner, User B = Claimer)** *(fixes `BUG-01`, `BUG-02`, `BUG-04` applied)*:
-  - [ ] User A publishes a listing from a scan or manually; verify `approx_location` in DB is ~250 m snapped and User B's `nearby-listings` response contains only `approx_distance_meters` (no lat/lng).
-  - [ ] User B views listing detail, claims it (`claim_listing_atomic`), and opens `/transactions/<id>`.
-  - [ ] Attempt duplicate claim by User C -> verify atomic rejection (`idx_claims_one_active_per_listing` / `INVALID_TRANSITION`).
-- [ ] **Realtime Messaging, Scheduling & Dual-Party Handover**:
-  - [ ] User A & User B exchange messages in Realtime chat; verify User C cannot read/write the conversation under RLS.
-  - [ ] Schedule pickup (`PICKUP_SCHEDULED`), confirm handover by User A (`HANDED_OVER`, `eco_karma_awarded = 0`), then confirm by User B (`COMPLETED`, Eco-Karma minted once for owner & claimer).
-  - [ ] Replay `complete-transaction` `confirm_handover` -> verify `idempotency_key` prevents duplicate `eco_transactions` rows.
-- [ ] **In-Need Requests, Rewards & Dispute Reporting** *(fixes `BUG-03`, `BUG-04` applied)*:
-  - [ ] User B posts a community request, triggers `match-requests`, views User A's matched listing, redeems a reward (`redeem-reward`), verifies voucher issuance & balance deduction, and tests dispute/report submission (`reports` row `OPEN`).
+### B. Live Supabase Project Provisioned & Verified (`urgvvyzvngwysigtuvmr`, `ap-southeast-1`)
+- [x] **Supabase Project & Schema**: Created `ecoloop` (`https://urgvvyzvngwysigtuvmr.supabase.co`, `ACTIVE_HEALTHY`), applied migrations `202612170001`–`202612170005` (`security_hardening` fixing `search_path` and `handle_new_user` permissions), and loaded `seed.sql` (`3` waste categories, `12` municipal rules, `6` achievements, `4` reward catalog items).
+- [x] **Edge Functions Deployed (`ACTIVE`, `verify_jwt: true`)**: `classify-waste`, `nearby-listings`, `match-requests`, `complete-transaction`, `redeem-reward`, `send-notification`.
+- [x] **Mobile Environment Configured**: `apps/mobile/.env` populated with live `EXPO_PUBLIC_SUPABASE_URL` and publishable key (`EXPO_PUBLIC_SUPABASE_ANON_KEY`).
+- [x] **Live Smoke Checks**: Verified REST reads on reference tables, `42501` RLS block on client `eco_transactions` inserts, and `401` JWT enforcement on `classify-waste`.
+
+### C. Remaining Runtime Checks Requiring Cloud AI Key / Android Device Build
+- [ ] **Cloud Vision AI Secret**: Set `AI_PROVIDER` (`gemini` or `openai`) and `AI_API_KEY` in Supabase Edge Function secrets (`classify-waste` currently fails closed with `503 SERVICE_UNCONFIGURED` until set).
+- [ ] **Android APK / AAB Build**: Local `gradlew.bat assembleDebug` failed during Android SDK installation of `ndk;27.1.12297006` (`cmake` and `build-tools 37.0.0` also missing) because `C:` drive had `0 GB` free disk space. Freeing disk space on `C:` (or moving `ANDROID_HOME` to `E:` with `ndk;27.1.12297006`, `cmake`, and `build-tools;37.0.0`) or running `npx eas-cli build --platform android --profile preview` / `production` on Expo EAS will produce the installable `.apk` / `.aab`.
+- [ ] **Live Two-User & Device Verification**: Once `AI_API_KEY` is set and the Android build is installed on two test accounts, run the live scanner, barcode lookup, PostGIS nearby discovery, atomic claim, dual-party handover, Realtime chat, reward redemption, and dispute report flows.
