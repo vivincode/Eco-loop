@@ -2,7 +2,7 @@
 
 **Snap. Sort. Loop.** — *AI-Powered Household Waste Segregation & Hyperlocal Reuse Marketplace*
 
-> **Prototype Notice:** This repository contains the **College Innovation Expo Frontend Prototype** of EcoLoop. All AI waste classification, neighbor claims, pickup coordination, and Eco-Karma scoring are realistically simulated client-side using curated mock data, React state, and `localStorage` persistence so the full product vision can be experienced seamlessly without backend dependencies.
+> **Full-Stack Expo Ready:** This repository contains the complete **EcoLoop** full-stack application—a Next.js App Router frontend paired with REST API route handlers (`src/app/api/**`), HTTP-only cookie sessions (`scrypt` password hashing), server-side anti-farming Eco-Karma enforcement, atomic persistent storage (`.ecoloop-data/db.json`), and optional live Gemini Vision classification (`GEMINI_API_KEY`) with deterministic demo fallback.
 
 ---
 
@@ -49,7 +49,7 @@ EcoLoop turns waste sorting from a chore into a **hyperlocal circular micro-econ
 
 ## 5. System Architecture
 
-The expo prototype uses a modular, backend-ready Next.js App Router architecture. All domain state is encapsulated behind clean TypeScript service hooks and `localStorage` persistence layers so future API, database, and Vision AI integrations can drop in without rewriting UI modules.
+EcoLoop uses a full-stack Next.js App Router architecture. The React UI hydrates from `GET /api/state`, dispatches optimistic updates reconciled with server REST endpoints (`src/app/api/**`), enforces server-side idempotency and claim locks against an atomic persistent JSON store (`.ecoloop-data/db.json`), and supports live Vision AI via `GEMINI_API_KEY` with a zero-config deterministic fallback classifier.
 
 ```mermaid
 flowchart TD
@@ -60,26 +60,23 @@ flowchart TD
     UI --> Mod4["Module 4: Hyperlocal Marketplace & In-Need Board"]
     UI --> Mod5["Module 5: Eco-Karma, Impact & Rewards"]
 
-    Mod2 --> State["EcoLoop Store: React Context + localStorage"]
-    Mod3 --> MockAI["Simulated Vision Classifier Engine"]
+    Mod2 --> State["EcoLoop Store: Optimistic State + API Sync"]
+    Mod3 --> State
     Mod4 --> State
     Mod5 --> State
 
-    MockAI --> Reuse["Reuse Potential & Prep Advisor"]
-    Reuse -->|"Scan-to-Share Auto-Fill"| Mod4
-    State --> Seed["Seed Dataset + Reset Demo Controller"]
-
-    subgraph Future["Future Production Layer (Post-Expo)"]
-        API["REST / Server Actions"]
-        DB["PostgreSQL / Supabase"]
-        VLM["Live Vision AI Model"]
-        Geo["Geospatial & Push Notifications"]
+    subgraph Backend["Next.js Full-Stack Backend (src/app/api/**)"]
+        API["REST API Route Handlers"]
+        Auth["Cookie Session + scrypt Auth"]
+        AI["Server Classifier (Gemini Vision + Demo Fallback)"]
+        DB["Atomic Persistent Store (.ecoloop-data/db.json)"]
     end
 
-    State -.->|"Planned Integration"| API
-    MockAI -.->|"Planned Replacement"| VLM
-    API -.-> DB
-    API -.-> Geo
+    State -->|"REST JSON"| API
+    API --> Auth
+    API --> AI
+    API --> DB
+    AI -->|"Scan-to-Share Auto-Fill"| Mod4
 ```
 
 ---
@@ -194,17 +191,18 @@ EcoLoop rejects noisy, neon, generic admin templates in favor of an **editorial 
 | **Styling** | Tailwind CSS | Design tokens, responsive desktop sidebar & mobile bottom nav |
 | **Icons** | Lucide React | Crisp, consistent iconography across waste categories and navigation |
 | **Charts** | Recharts | Interactive CO2, diversion trend, and waste-stream breakdowns |
-| **State & Persistence** | React Context + `localStorage` | Instant client-side state sync with repeatable **Reset Demo Data** |
+| **State & Persistence** | React Context + REST API + `.ecoloop-data/db.json` | Optimistic client UI synced with atomic server JSON storage (`localStorage` offline fallback) |
+| **Backend API** | Next.js Route Handlers (`src/app/api/**`) | 13 REST endpoints for auth cookies, AI scan, listing claims, pickup confirmation, In-Need pledges, and rewards |
 
 ---
 
-## 12. Current Prototype Limitations
+## 12. Current Prototype Scope & Safeguards
 
-To keep this expo prototype fast, reliable offline/on-stage, and free of infrastructure fragility:
-- **Simulated AI Inference:** Waste classification uses a curated mock inference engine (matching sample items and image filename/visual heuristics) rather than a live computer-vision model. Results are explicitly labeled as simulated.
-- **Client-Only Persistence:** Data lives in browser `localStorage`. Clearing browser storage or switching browsers resets state to the seeded demo dataset.
-- **Simulated Neighbor Activity:** Neighbor claims and pickup confirmations can be triggered directly via built-in demo controls rather than requiring two separate logged-in devices.
-- **No Real Authentication, Payments, or Push Messaging:** Login/Signup and Eco-Karma reward redemptions are simulated workflows.
+To stay zero-config and rock-solid on-stage at the college expo while functioning as a real full-stack application:
+- **Zero-Config Persistent Backend:** All scans, listings, neighbor claims, In-Need pledges, Eco-Karma ledger transactions, and reward redemptions persist on disk in `.ecoloop-data/db.json` via serialized atomic file writes (`src/lib/server/db.ts`), with server-side idempotency guards preventing duplicate Eco-Karma farming.
+- **Vision AI with Graceful Fallback:** `POST /api/scan` uses Gemini Vision (`gemini-2.5-flash`) automatically when `GEMINI_API_KEY` is provided in `.env.local`, and falls back deterministically to the server demo classifier when running offline or without keys.
+- **Expo Demo Acceleration:** Neighbor claims can be triggered in one click via **"Simulate Neighbor Claim"** on **My Listings** so a single presenter can demonstrate the complete multi-party loop smoothly.
+- **No External Payment Gateways:** Community perks redeem via server-verified Eco-Karma balances and generated demo voucher codes.
 
 ---
 
