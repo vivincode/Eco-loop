@@ -1,5 +1,5 @@
 # Dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -9,14 +9,23 @@
 !.yarn/versions
 
 # Testing
-/coverage
+coverage/
 
-# Next.js
-/.next/
-/out/
-
-# Production
-/build
+# Expo & React Native
+.expo/
+dist/
+web-build/
+apps/mobile/android/
+apps/mobile/.gradle-local/
+apps/mobile/ios/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+*.apk
+*.aab
 
 # Misc
 .DS_Store
@@ -26,19 +35,13 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
 
 # Env files
 .env
 .env*.local
-
-# Vercel
-.vercel
+apps/mobile/.env
+apps/mobile/.env*.local
 
 # TypeScript
 *.tsbuildinfo
-next-env.d.ts
-
-# Local EcoLoop persistent JSON database
-/.ecoloop-data/
-
+expo-env.d.ts
