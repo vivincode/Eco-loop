@@ -6,10 +6,32 @@ function createAbortError(): Error {
   return err;
 }
 
+function readBlobWithFileReader(blob: Blob): Promise<ArrayBuffer> {
+  return new Promise<ArrayBuffer>((resolve, reject) => {
+    if (typeof FileReader === "undefined") {
+      reject(new Error("FileReader is unavailable in this environment."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (reader.result instanceof ArrayBuffer) {
+        resolve(reader.result);
+      } else {
+        reject(new Error("Failed to decode image bytes from device blob."));
+      }
+    };
+    reader.onerror = () => {
+      reject(reader.error ?? new Error("Unable to read image blob."));
+    };
+    reader.readAsArrayBuffer(blob);
+  });
+}
+
 /**
- * Reads a local device URI (`file://` or `content://`) into an `ArrayBuffer`
- * so `@supabase/storage-js` sends raw binary bytes with the explicit `contentType`
- * header instead of falling back to React Native `FormData`/`Blob` (`text/plain`).
+ * Reads a local device URI (`file://` or `content://`) via React Native `fetch`
+ * (which uses Android `BlobModule` natively) and converts it to an `ArrayBuffer`
+ * so `@supabase/storage-js` uploads raw binary bytes with the explicit
+ * `contentType` header instead of `FormData`/`text/plain`.
  */
 export async function readLocalFileAsArrayBuffer(
   localUri: string,
@@ -27,71 +49,21 @@ export async function readLocalFileAsArrayBuffer(
     throw createAbortError();
   }
 
+  const response = await fetch(localUri, { signal });
+  if (!response.ok) {
+    throw new Error(`Unable to read ${fileLabel.toLowerCase()} from device storage.`);
+  }
+
+  if (signal?.aborted) {
+    throw createAbortError();
+  }
+
   let buffer: ArrayBuffer;
-
-  if (typeof XMLHttpRequest !== "undefined") {
-    buffer = await new Promise<ArrayBuffer>((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      let settled = false;
-
-      const cleanup = () => {
-        if (signal && onAbort) {
-          signal.removeEventListener("abort", onAbort);
-        }
-      };
-
-      const onAbort = signal
-        ? () => {
-            if (settled) return;
-            settled = true;
-            xhr.abort();
-            reject(createAbortError());
-          }
-        : undefined;
-
-      if (signal && onAbort) {
-        signal.addEventListener("abort", onAbort, { once: true });
-      }
-
-      xhr.onload = () => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        if (xhr.status !== 0 && (xhr.status < 200 || xhr.status >= 300)) {
-          reject(new Error(`Unable to read ${fileLabel.toLowerCase()} from device storage.`));
-          return;
-        }
-        if (!(xhr.response instanceof ArrayBuffer)) {
-          reject(new Error(`Unable to decode ${fileLabel.toLowerCase()} bytes.`));
-          return;
-        }
-        resolve(xhr.response);
-      };
-
-      xhr.onerror = () => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        reject(new Error(`Unable to read ${fileLabel.toLowerCase()} from device storage.`));
-      };
-
-      xhr.onabort = () => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        reject(createAbortError());
-      };
-
-      xhr.responseType = "arraybuffer";
-      xhr.open("GET", localUri, true);
-      xhr.send(null);
-    });
-  } else {
-    const response = await fetch(localUri, { signal });
-    if (!response.ok) {
-      throw new Error(`Unable to read ${fileLabel.toLowerCase()} from device storage.`);
-    }
+  if (typeof response.arrayBuffer === "function") {
     buffer = await response.arrayBuffer();
+  } else {
+    const blob = await response.blob();
+    buffer = await readBlobWithFileReader(blob);
   }
 
   if (signal?.aborted) {
