@@ -59,6 +59,13 @@ export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim() ?? "";
 export const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? "";
 export const DEFAULT_MUNICIPALITY =
   process.env.EXPO_PUBLIC_DEFAULT_MUNICIPALITY?.trim() || "DEFAULT_URBAN";
+export const DEMO_ACCOUNT_EMAIL =
+  process.env.EXPO_PUBLIC_DEMO_EMAIL?.trim() ?? "";
+export const DEMO_ACCOUNT_PASSWORD =
+  process.env.EXPO_PUBLIC_DEMO_PASSWORD?.trim() ?? "";
+export const isDemoAccountConfigured = Boolean(
+  DEMO_ACCOUNT_EMAIL && DEMO_ACCOUNT_PASSWORD
+);
 
 export const isSupabaseConfigured = Boolean(
   SUPABASE_URL &&

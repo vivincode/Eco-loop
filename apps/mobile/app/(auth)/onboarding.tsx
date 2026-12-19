@@ -14,6 +14,7 @@ import {
   ShieldAlert,
 } from "lucide-react-native";
 import { Badge, Button, Card, ScreenContainer } from "@/components/ui";
+import { isDemoAccountConfigured } from "@/services/supabase";
 import { useAppStore } from "@/stores/appStore";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 
@@ -163,7 +164,11 @@ export default function OnboardingScreen() {
           onPress={() => handleContinue("/(auth)/register")}
         />
         <Button
-          title="I Already Have an Account"
+          title={
+            isDemoAccountConfigured
+              ? "Sign In / Demo Login"
+              : "I Already Have an Account"
+          }
           variant="outline"
           size="lg"
           fullWidth

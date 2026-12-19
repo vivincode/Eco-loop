@@ -13,7 +13,12 @@ import {
 } from "@/components/ui";
 import { signInWithEmail } from "@/services/authService";
 import { getReadableErrorMessage } from "@/services/errors";
-import { isSupabaseConfigured } from "@/services/supabase";
+import {
+  DEMO_ACCOUNT_EMAIL,
+  DEMO_ACCOUNT_PASSWORD,
+  isDemoAccountConfigured,
+  isSupabaseConfigured,
+} from "@/services/supabase";
 import { loginSchema } from "@/utils/validators";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 
@@ -22,11 +27,13 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function LoginScreen() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  const [demoSubmitting, setDemoSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -46,6 +53,22 @@ export default function LoginScreen() {
       setSubmitError(getReadableErrorMessage(err));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    if (!isDemoAccountConfigured) return;
+    setValue("email", DEMO_ACCOUNT_EMAIL);
+    setValue("password", DEMO_ACCOUNT_PASSWORD);
+    setDemoSubmitting(true);
+    setSubmitError(null);
+    try {
+      await signInWithEmail(DEMO_ACCOUNT_EMAIL, DEMO_ACCOUNT_PASSWORD);
+      router.replace("/(tabs)/home");
+    } catch (err) {
+      setSubmitError(getReadableErrorMessage(err));
+    } finally {
+      setDemoSubmitting(false);
     }
   };
 
@@ -122,8 +145,26 @@ export default function LoginScreen() {
             size="lg"
             fullWidth
             loading={submitting}
+            disabled={demoSubmitting}
             onPress={handleSubmit(onSubmit)}
           />
+
+          {isDemoAccountConfigured ? (
+            <View style={styles.demoBlock}>
+              <Button
+                title="Demo Login (Live Test Account)"
+                variant="outline"
+                size="lg"
+                fullWidth
+                loading={demoSubmitting}
+                disabled={submitting}
+                onPress={() => void handleDemoLogin()}
+              />
+              <Text style={styles.demoHint}>
+                Signs into verified test user ({DEMO_ACCOUNT_EMAIL}) with live Supabase &amp; Cloud AI.
+              </Text>
+            </View>
+          ) : null}
 
           <View style={styles.footerRow}>
             <Text style={styles.footerText}>New to EcoLoop?</Text>
@@ -181,6 +222,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.xs,
     marginTop: spacing.xl,
+  },
+  demoBlock: {
+    marginTop: spacing.md,
+    gap: spacing.xs,
+  },
+  demoHint: {
+    ...typography.caption,
+    color: colors.mutedText,
+    textAlign: "center",
   },
   footerText: {
     ...typography.body,
