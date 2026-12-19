@@ -37,11 +37,13 @@ If `C:` drive has limited free disk space or Windows hits Ninja's 260-character 
    $env:TEMP = "$env:GRADLE_USER_HOME\tmp"
    $env:TMP = "$env:GRADLE_USER_HOME\tmp"
    ```
-3. In `android/app/build.gradle`, configure short CMake staging and object-path limits (`buildStagingDirectory = file("E:/cxx")` and `arguments "-DCMAKE_OBJECT_PATH_MAX=210"`), then build with `.\gradlew.bat assembleDebug --no-daemon --max-workers=2`.
+3. In `android/app/build.gradle`, configure short CMake staging and object-path limits (`buildStagingDirectory = file("E:/cxx")` and `arguments "-DCMAKE_OBJECT_PATH_MAX=210"`), then build:
+   - `.\gradlew.bat assembleRelease --no-daemon --max-workers=2` for the **standalone APK** (embeds `assets/index.android.bundle`, no Metro PC server required).
+   - `.\gradlew.bat assembleDebug --no-daemon --max-workers=2` for Metro live-reload debugging.
 
-Install the built debug APK via USB debugging (`adb`):
+Install the standalone APK via USB debugging (`adb`) or copy directly to your phone:
 ```powershell
-adb install -r "apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk"
+adb install -r "apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
 ```
 
 ## 2. Expo EAS APK (Testing) & AAB (Play Store)
