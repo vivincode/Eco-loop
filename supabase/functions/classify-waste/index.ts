@@ -488,7 +488,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const aiProvider: "gemini" | "openai" = aiProviderRaw;
   const aiModel =
     Deno.env.get("AI_MODEL")?.trim() ||
-    (aiProvider === "gemini" ? "gemini-2.5-flash" : "gpt-4o-mini");
+    (aiProvider === "gemini" ? "gemini-3.5-flash-lite" : "gpt-4o-mini");
 
   let body: ClassifyRequestBody;
   try {
