@@ -71,9 +71,15 @@ flowchart LR
 
 ## App Screenshots
 
-> Live phone screenshots are stored in [`docs/screenshots/`](docs/screenshots/).
->
-> **Status:** The Android app (`v1.0.4`, `com.ecoloop.app`) is built and includes a live **Demo Login** test account (`demo@ecoloop.app`) for testing. Add screenshots from your Android device into `docs/screenshots/` (for example: `01-login.jpg`, `02-home.jpg`, `03-scanner.jpg`, `04-explore.jpg`, `05-karma.jpg`) to display the visual gallery right here.
+All screenshots below were captured directly on a live Android device running EcoLoop (`v1.0.5`):
+
+| Home Dashboard | AI Waste Scanner | Explore Nearby | In Need Board |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/01-home.png" alt="EcoLoop Home Dashboard" width="210" /> | <img src="docs/screenshots/02-scan.png" alt="EcoLoop AI Waste Scanner" width="210" /> | <img src="docs/screenshots/03-explore.png" alt="EcoLoop Explore Nearby" width="210" /> | <img src="docs/screenshots/04-in-need.png" alt="EcoLoop In Need Board" width="210" /> |
+
+| Eco-Karma Dashboard | Reward Catalog | Profile & Preferences |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/05-karma.png" alt="EcoLoop Eco-Karma Dashboard" width="210" /> | <img src="docs/screenshots/07-rewards.png" alt="EcoLoop Reward Catalog" width="210" /> | <img src="docs/screenshots/06-profile.png" alt="EcoLoop Profile Screen" width="210" /> |
 
 ---
 
