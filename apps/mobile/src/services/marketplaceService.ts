@@ -1,5 +1,6 @@
 import { EdgeFunctionError } from "@/services/errors";
 import { requireSupabase } from "@/services/supabase";
+import { readLocalFileAsArrayBuffer } from "@/utils/readLocalFileBytes";
 
 type SupabaseClient = ReturnType<typeof requireSupabase>;
 import {
@@ -426,19 +427,15 @@ export async function createListingWithImages(
     try {
       const mime = normalizeMimeType(photo.mimeType);
       const ext = extensionForMime(mime);
-      const response = await fetch(photo.uri);
-      if (!response.ok) {
-        throw new Error(`Unable to read selected image #${index + 1}.`);
-      }
-      const blob = await response.blob();
-      if (blob.size > MAX_PHOTO_BYTES) {
-        throw new Error(`Photo #${index + 1} exceeds the 5 MB size limit.`);
-      }
+      const fileBytes = await readLocalFileAsArrayBuffer(photo.uri, {
+        maxBytes: MAX_PHOTO_BYTES,
+        fileLabel: `Photo #${index + 1}`,
+      });
 
       const objectPath = `${user.id}/${createdListing.id}/${index}-${Date.now()}.${ext}`;
       const { error: uploadError } = await supabase.storage
         .from(LISTING_IMAGES_BUCKET)
-        .upload(objectPath, blob, {
+        .upload(objectPath, fileBytes, {
           contentType: mime,
           upsert: false,
         });

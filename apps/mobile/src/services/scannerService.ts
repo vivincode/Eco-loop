@@ -5,6 +5,7 @@ import {
 } from "@/types/domain";
 import { EdgeFunctionError } from "@/services/errors";
 import { DEFAULT_MUNICIPALITY, requireSupabase } from "@/services/supabase";
+import { readLocalFileAsArrayBuffer } from "@/utils/readLocalFileBytes";
 
 const MAX_SCAN_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 const SUPPORTED_IMAGE_MIME_TYPES = new Set([
@@ -174,25 +175,17 @@ export async function uploadScanImage(
     mimeType
   );
 
-  const response = await fetch(localUri, { signal });
-  if (!response.ok) {
-    throw new Error("Unable to read the selected image from device storage.");
-  }
-
-  const blob = await response.blob();
+  const fileBytes = await readLocalFileAsArrayBuffer(localUri, {
+    signal,
+    maxBytes: MAX_SCAN_IMAGE_BYTES,
+    fileLabel: "Scan image",
+  });
   throwIfAborted(signal);
-
-  if (blob.size <= 0) {
-    throw new Error("Selected image file is empty.");
-  }
-  if (blob.size > MAX_SCAN_IMAGE_BYTES) {
-    throw new Error("Scan image must be 5 MB or smaller.");
-  }
 
   const storagePath = `${userId}/${Date.now()}.${extension}`;
   const { error } = await supabase.storage
     .from("scan-images")
-    .upload(storagePath, blob, {
+    .upload(storagePath, fileBytes, {
       contentType: resolvedMime,
       upsert: false,
     });

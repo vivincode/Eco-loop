@@ -1,5 +1,6 @@
 import { AccountType, PickupPreference, Profile } from "@/types/domain";
 import { requireSupabase } from "@/services/supabase";
+import { readLocalFileAsArrayBuffer } from "@/utils/readLocalFileBytes";
 import { snapToApproximateGrid } from "@/utils/privacy";
 
 export async function signUpWithEmail(params: {
@@ -132,15 +133,14 @@ export async function uploadProfileAvatar(
   const ext = mimeType.includes("png") ? "png" : "jpg";
   const path = `${userId}/avatar-${Date.now()}.${ext}`;
 
-  const response = await fetch(uri);
-  const blob = await response.blob();
-  if (blob.size > 5 * 1024 * 1024) {
-    throw new Error("Profile image must be 5 MB or smaller.");
-  }
+  const fileBytes = await readLocalFileAsArrayBuffer(uri, {
+    maxBytes: 5 * 1024 * 1024,
+    fileLabel: "Profile image",
+  });
 
   const { error } = await supabase.storage
     .from("avatars")
-    .upload(path, blob, { contentType: mimeType, upsert: true });
+    .upload(path, fileBytes, { contentType: mimeType, upsert: true });
   if (error) throw error;
   return path;
 }
