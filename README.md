@@ -111,9 +111,3 @@ For technical setup, database details, security architecture, and Android build 
 - [Security & Privacy Model](docs/SECURITY.md)
 - [Android Build Instructions](docs/ANDROID_BUILD.md)
 - [QA & Verification Report](docs/QA_REPORT.md)
-
----
-
-## Credits
-
-This app was crafted by **Vivin M**, **Rohan Kumar**, **Sukesh**, **Varshana Shree**, and **Suruthika**.

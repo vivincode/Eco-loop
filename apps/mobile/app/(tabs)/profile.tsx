@@ -251,6 +251,12 @@ export default function UserProfileScreen() {
               );
             })}
           </Card>
+
+          <Card variant="muted" style={styles.creditsCard}>
+            <Text style={styles.creditsText}>
+              This app was crafted by Vivin M, Rohan Kumar, Sukesh, Varshana Shree, Suruthika
+            </Text>
+          </Card>
         </View>
       )}
     </ScreenContainer>
@@ -335,5 +341,14 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "left",
     color: colors.charcoal,
+  },
+  creditsCard: {
+    alignItems: "center",
+    paddingVertical: spacing.md,
+  },
+  creditsText: {
+    ...typography.caption,
+    color: colors.mutedText,
+    textAlign: "center",
   },
 });

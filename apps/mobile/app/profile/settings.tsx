@@ -228,6 +228,10 @@ export default function SettingsScreen() {
             leftIcon={<LogOut size={18} color={colors.surface} />}
             onPress={() => setSignOutOpen(true)}
           />
+
+          <Text style={styles.creditsText}>
+            This app was crafted by Vivin M, Rohan Kumar, Sukesh, Varshana Shree, Suruthika
+          </Text>
         </View>
       )}
 
@@ -293,5 +297,12 @@ const styles = StyleSheet.create({
   errText: {
     ...typography.caption,
     color: colors.danger,
+  },
+  creditsText: {
+    ...typography.caption,
+    color: colors.mutedText,
+    textAlign: "center",
+    marginTop: spacing.xs,
+    marginBottom: spacing.md,
   },
 });
